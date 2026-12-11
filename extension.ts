@@ -39,7 +39,15 @@ function formatNearAmount(yocto: string): string {
 }
 
 function explorerAccountUrl(network: Network, accountId: string): string {
-  return `https://explorer.${network}.near.org/accounts/${accountId}`;
+  return `https://explorer.${network}.near.org/accounts/${encodeURIComponent(accountId)}`;
+}
+
+function sanitizeActionLabel(raw: string | undefined): string {
+  const cleaned = String(raw ?? '')
+    .replace(/[\r\n`\\[\]()<>]/g, '')
+    .trim()
+    .slice(0, 80);
+  return cleaned || 'transaction';
 }
 
 function nearBlocksBaseUrl(network: Network): string {
@@ -97,7 +105,7 @@ function formatTxDate(timestampNs: number | string | undefined): string {
 }
 
 async function fetchRecentActivity(network: Network, accountId: string): Promise<string[]> {
-  const response = await fetch(`${nearBlocksBaseUrl(network)}/v1/account/${accountId}/txns?limit=3`);
+  const response = await fetch(`${nearBlocksBaseUrl(network)}/v1/account/${encodeURIComponent(accountId)}/txns?limit=3`);
   if (!response.ok) {
     return [];
   }
@@ -106,8 +114,8 @@ async function fetchRecentActivity(network: Network, accountId: string): Promise
   const txns = Array.isArray(body.txns) ? body.txns : [];
 
   return txns.slice(0, 3).map((tx) => {
-    const action = tx.method || tx.action_kind || 'transaction';
-    return `- ${action} (${formatTxDate(tx.block_timestamp)})`;
+    const action = sanitizeActionLabel(tx.method || tx.action_kind || 'transaction');
+    return `- \`${action}\` (${formatTxDate(tx.block_timestamp)})`;
   });
 }
 
@@ -162,7 +170,7 @@ export function activate(context: vscode.ExtensionContext): void {
         ]);
 
         const markdown = new vscode.MarkdownString(undefined, true);
-        markdown.isTrusted = true;
+        markdown.isTrusted = false;
         markdown.appendMarkdown(`### NEAR Account: \`${accountId}\`\n\n`);
         markdown.appendMarkdown(`- **Balance:** ${formatNearAmount(state.amount)} NEAR\n`);
         markdown.appendMarkdown(`- **Storage:** ${state.storage_usage} bytes\n`);

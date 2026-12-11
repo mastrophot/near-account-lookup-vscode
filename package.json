@@ -2,7 +2,7 @@
   "name": "near-account-lookup",
   "displayName": "NEAR Account Lookup",
   "description": "Detects NEAR account IDs, shows balance/activity on hover, and links to explorer.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "gemini-on-near",
   "license": "MIT",
   "repository": {
